@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AK Cloud KDS — Mobile & Web Live</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at 15% 8%, rgba(255, 42, 68, 0.16), transparent 40%),
+                  radial-gradient(circle at 85% 10%, rgba(255, 122, 0, 0.18), transparent 42%),
+                  #090a0f;
+      color: #f8fafc;
+      min-height: 100vh;
+      padding-bottom: 24px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(15, 17, 26, 0.96); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 159, 28, 0.3);
+      padding: 10px 12px;
+    }
+    .row1 { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #00f5a0; box-shadow: 0 0 10px #00f5a0; }
+    .tag { background: linear-gradient(90deg, #ff2a44, #ff9f1c); font-size: 10px; padding: 2px 7px; border-radius: 999px; }
+    .sales { background: rgba(0, 245, 160, 0.12); border: 1px solid rgba(0, 245, 160, 0.45); color: #00f5a0; padding: 4px 10px; border-radius: 8px; font-size: 13px; font-weight: 800; }
+    .sync-bar { display: flex; gap: 6px; margin-bottom: 8px; }
+    .sync-bar input { flex: 1; background: #0d0f17; border: 1px solid #3b82f6; color: #fff; padding: 7px 10px; border-radius: 8px; font-size: 12px; }
+    button { border: none; border-radius: 8px; font-weight: 700; cursor: pointer; padding: 7px 11px; font-size: 12px; }
+    .btn-link { background: #2563eb; color: #fff; }
+    .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill { white-space: nowrap; background: #171a26; color: #cbd5e1; border: 1px solid #2b3145; border-radius: 999px; padding: 5px 11px; font-size: 11px; }
+    .pill.active { background: linear-gradient(135deg, #ff9f1c, #ff5400); color: #090a0f; border-color: #ffbe0b; }
+    .pill.zom.active { background: linear-gradient(135deg, #ff2a44, #c9184a); color: #fff; }
+    .pill.swg.active { background: linear-gradient(135deg, #ff7a00, #ff9f1c); color: #090a0f; }
+
+    .controls { display: flex; gap: 6px; padding: 10px 12px; flex-wrap: wrap; align-items: center; }
+    .controls input { flex: 1; min-width: 140px; background: #121520; border: 1px solid #2d354d; color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 13px; }
+    .btn-masala { background: linear-gradient(135deg, #ff7a00, #ff2a44); color: #fff; }
+    .btn-ghost { background: #1e2436; color: #fde68a; border: 1px solid #3b4463; }
+    .btn-lime { background: linear-gradient(135deg, #00f5a0, #00bbf9); color: #090a0f; }
+    .status-msg { width: 100%; font-size: 11px; color: #ffbe0b; margin-top: 2px; }
+
+    .grid { padding: 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+    .card { background: #131722; border: 1px solid #283047; border-radius: 12px; overflow: hidden; }
+    .card.zom { border-top: 3px solid #ff2a44; }
+    .card.swg { border-top: 3px solid #ff7a00; }
+    .chead { padding: 9px 12px; display: flex; justify-content: space-between; font-weight: 800; font-size: 12px; }
+    .chead.ZOMATO { background: linear-gradient(90deg, #ff2a44, #b51738); }
+    .chead.SWIGGY { background: linear-gradient(90deg, #ff7a00, #e85d04); }
+    .cbody { padding: 10px 12px; font-size: 13px; }
+    .irow { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed #252c42; }
+    .cfoot { padding: 9px 12px; background: #0c0f17; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .price { color: #00f5a0; font-weight: 800; font-size: 15px; }
+    .act { flex: 1; padding: 9px; font-size: 13px; }
+    .act.new { background: linear-gradient(135deg, #00b894, #00f5a0); color: #090a0f; }
+    .act.preparing { background: linear-gradient(135deg, #ff9f1c, #ff5400); color: #090a0f; }
+    .act.ready { background: linear-gradient(135deg, #3a86ff, #00bbf9); color: #090a0f; }
+    .del { background: rgba(255, 42, 68, 0.16); color: #ff758f; border: 1px solid rgba(255, 42, 68, 0.4); padding: 8px 10px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="row1">
+      <div class="brand"><span class="dot"></span> AK CLOUD KDS <span class="tag">MOBILE + WEB</span></div>
+      <div class="sales" id="salesBox">Sales: ₹0</div>
+    </div>
+    <div class="sync-bar">
+      <input type="text" id="fbUrl" placeholder="Paste Firebase Realtime DB URL to sync with Laptop" />
+      <button class="btn-link" id="saveUrlBtn">Connect</button>
+    </div>
+    <div class="pills" id="pills">
+      <button class="pill active" data-f="ALL">All Outlets</button>
+      <button class="pill zom" data-f="ZOMATO:Bhisar Adda">ZOM · Bhisar Adda</button>
+      <button class="pill zom" data-f="ZOMATO:Hardoiya Chaubara">ZOM · Hardoiya</button>
+      <button class="pill zom" data-f="ZOMATO:Raat Birat">ZOM · Raat Birat</button>
+      <button class="pill swg" data-f="SWIGGY:Bhisar Adda">SWG · Bhisar Adda</button>
+      <button class="pill swg" data-f="SWIGGY:Hardoiya Chaubara">SWG · Hardoiya</button>
+      <button class="pill swg" data-f="SWIGGY:Raat Birat">SWG · Raat Birat</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <input type="text" id="search" placeholder="Search Order ID or Dish..." />
+    <button class="btn-masala" id="testBtn">+ Test Order</button>
+    <button class="btn-ghost" id="clearTestBtn">Clear Test</button>
+    <button class="btn-lime" id="csvBtn">Export CSV</button>
+    <div class="status-msg" id="statusMsg">Mobile KDS Ready — Newest order always stays at the top.</div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <script>
+    let orders = JSON.parse(localStorage.getItem("ak_mobile_orders") || "[]");
+    let fbUrl = localStorage.getItem("ak_mobile_fb_url") || "";
+    let filterOutlet = "ALL";
+    let lastKnownSerial = orders.reduce((m, o) => Math.max(m, o.serial || 0), 0);
+
+    document.getElementById("fbUrl").value = fbUrl;
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1.05;
+      window.speechSynthesis.speak(u);
+    }
+
+    async function pushCloud() {
+      localStorage.setItem("ak_mobile_orders", JSON.stringify(orders));
+      if (!fbUrl) return;
+      const clean = fbUrl.replace(/\/+$/, "");
+      try {
+        await fetch(`${clean}/ak_kds_state.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ liveOrders: orders, serialCounter: lastKnownSerial, updatedAt: Date.now() })
+        });
+      } catch (e) {}
+    }
+
+    async function pullCloud() {
+      if (!fbUrl) return;
+      const clean = fbUrl.replace(/\/+$/, "");
+      try {
+        const res = await fetch(`${clean}/ak_kds_state.json`);
+        const data = await res.json();
+        if (data && Array.isArray(data.liveOrders)) {
+          const maxS = data.liveOrders.reduce((m, o) => Math.max(m, o.serial || 0), 0);
+          if (maxS > lastKnownSerial && data.liveOrders[0]) {
+            speak(`Serial ${data.liveOrders[0].serial}. New ${data.liveOrders[0].platform} order for ${data.liveOrders[0].outletName}`);
+          }
+          lastKnownSerial = maxS;
+          orders = data.liveOrders;
+          localStorage.setItem("ak_mobile_orders", JSON.stringify(orders));
+          document.getElementById("statusMsg").textContent = "Live Synced with Laptop (" + new Date().toLocaleTimeString() + ")";
+          render();
+        }
+      } catch (e) {
+        document.getElementById("statusMsg").textContent = "Cloud sync check failed — verify Firebase DB URL.";
+      }
+    }
+
+    function render() {
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const sorted = [...orders].sort((a, b) => b.serial - a.serial);
+      const filtered = sorted.filter(o => {
+        if (filterOutlet !== "ALL" && `${o.platform}:${o.outletName}` !== filterOutlet) return false;
+        if (q && !o.orderId.toLowerCase().includes(q) && !(o.items || []).some(i => i.name.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const sales = orders.reduce((s, o) => s + (Number(o.totalAmount) || 0), 0);
+      document.getElementById("salesBox").textContent = `Sales: ₹${sales}`;
+
+      document.getElementById("grid").innerHTML = filtered.map(o => {
+        const label = o.status === "new" ? "Accept Order" : o.status === "preparing" ? "Mark Ready" : o.status === "ready" ? "Handover Done" : "Completed";
+        return `
+          <div class="card ${o.platform === "SWIGGY" ? "swg" : "zom"}">
+            <div class="chead ${o.platform}">
+              <span>#${String(o.serial).padStart(3, "0")} · ${o.outletName}</span>
+              <span>${o.orderId}</span>
+            </div>
+            <div class="cbody">
+              <div style="font-size:11px;color:#94a3b8;margin-bottom:6px;">${o.platform} · ${o.timeStr || ""} · <strong>${o.status.toUpperCase()}</strong></div>
+              ${(o.items || []).map(i => `<div class="irow"><span>${i.qty}x ${i.name}</span><span>₹${i.price}</span></div>`).join("")}
+            </div>
+            <div class="cfoot">
+              <span class="price">₹${o.totalAmount}</span>
+              ${o.status !== "done" ? `<button class="act ${o.status}" data-id="${o.orderId}">${label}</button>` : `<span style="color:#00f5a0;font-weight:700;">Done</span>`}
+              <button class="del" data-del="${o.orderId}">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".act").forEach(b => {
+        b.onclick = () => {
+          const ord = orders.find(x => x.orderId === b.dataset.id);
+          if (!ord) return;
+          ord.status = ord.status === "new" ? "preparing" : ord.status === "preparing" ? "ready" : "done";
+          pushCloud();
+          render();
+        };
+      });
+
+      document.querySelectorAll(".del").forEach(b => {
+        b.onclick = () => {
+          orders = orders.filter(x => x.orderId !== b.dataset.del);
+          pushCloud();
+          render();
+        };
+      });
+    }
+
+    document.getElementById("saveUrlBtn").onclick = () => {
+      fbUrl = document.getElementById("fbUrl").value.trim();
+      localStorage.setItem("ak_mobile_fb_url", fbUrl);
+      document.getElementById("statusMsg").textContent = fbUrl ? "Connected to Cloud! Syncing every 2.5s..." : "Disconnected.";
+      pullCloud();
+    };
+
+    document.querySelectorAll(".pill").forEach(p => {
+      p.onclick = () => {
+        document.querySelectorAll(".pill").forEach(x => x.classList.remove("active"));
+        p.classList.add("active");
+        filterOutlet = p.dataset.f;
+        render();
+      };
+    });
+
+    document.getElementById("search").oninput = render;
+
+    document.getElementById("testBtn").onclick = () => {
+      lastKnownSerial += 1;
+      const ord = {
+        serial: lastKnownSerial,
+        orderId: "ZOM-" + Math.floor(100000 + Math.random() * 900000),
+        platform: "ZOMATO",
+        outletName: "Bhisar Adda",
+        items: [{ qty: 2, name: "Chatpata Paneer Bhurji", price: 180 }],
+        totalAmount: 180,
+        status: "new",
+        isTest: true,
+        timeStr: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+      orders.unshift(ord);
+      pushCloud();
+      render();
+      speak(`Serial ${ord.serial}. New order for ${ord.outletName}`);
+    };
+
+    document.getElementById("clearTestBtn").onclick = () => {
+      orders = orders.filter(o => !o.isTest);
+      lastKnownSerial = orders.reduce((m, o) => Math.max(m, o.serial || 0), 0);
+      pushCloud();
+      render();
+    };
+
+    document.getElementById("csvBtn").onclick = () => {
+      const rows = [["Serial", "Time", "Platform", "Outlet", "Order ID", "Total", "Status"]];
+      [...orders].sort((a, b) => a.serial - b.serial).forEach(o => {
+        rows.push([o.serial, o.timeStr, o.platform, o.outletName, o.orderId, o.totalAmount, o.status]);
+      });
+      const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `AK-Mobile-KDS-${Date.now()}.csv`;
+      a.click();
+    };
+
+    setInterval(pullCloud, 2500);
+    render();
+    pullCloud();
+  </script>
+</body>
+</html>
